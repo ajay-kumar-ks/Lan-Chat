@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Simple LAN Chat</title>
+    <style>
+      body { font-family: Arial; margin: 40px; }
+      #messages { border: 1px solid #ccc; padding: 10px; height: 300px; overflow-y: scroll; }
+      .msg { margin: 5px 0; }
+      .name { font-weight: bold; }
+    </style>
+  </head>
+  <body style="background-color: #37353E;">
+    <h2>💬 LAN Chat</h2>
+    <div style="background-color: #D3DAD9;" id="messages"></div>
+
+    <form id="chatForm">
+      <input id="username" placeholder="Your name" required />
+      <input id="message" placeholder="Your message" required />
+      <button type="submit">Send</button>
+    </form>
+
+    <script>
+      const form = document.getElementById("chatForm");
+      const messagesDiv = document.getElementById("messages");
+
+      // Fetch and show messages
+      async function loadMessages() {
+        const res = await fetch("/messages");
+        const data = await res.json();
+        messagesDiv.innerHTML = data.map(
+          m => `<div class="msg"><span class="name">${m.username}</span>: ${m.message}</div>`
+        ).join("");
+      }
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const username = document.getElementById("username").value;
+        const message = document.getElementById("message").value;
+        await fetch("/messages", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, message })
+        });
+        document.getElementById("message").value = "";
+        loadMessages();
+      });
+
+      // Refresh messages every 2 seconds
+      setInterval(loadMessages, 2000);
+      loadMessages();
+    </script>
+  </body>
+</html>
